@@ -131,7 +131,7 @@ battery on a weak source may need the input unplugged and reconnected to finish.
 | Panel | Rated current |
 |---|---|
 | [6 V 1 W](https://www.adafruit.com/product/3809) | 180 mA |
-| [6 V 2 W](https://www.adafruit.com/products/200) | see product page |
+| [6 V 2 W](https://www.adafruit.com/products/200) | 330 mA |
 | [6 V 3.5 W](https://www.adafruit.com/products/500) | 530 mA |
 | [6 V 6 W](https://www.adafruit.com/products/1525) | 930 mA |
 
