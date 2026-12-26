@@ -218,8 +218,11 @@ If you make your own manufacturing files from the Fusion design, the slots come 
 as round holes and the jack will not fit. Use the gerbers here.
 
 Quoted on 26 December 2026 for **5 boards, 2 of them assembled, lead-free HASL:
-US$45.16, without shipping and taxes**. Prices and stock change. Check that all
-parts are in stock, the INA226 (C49851) in particular.
+US$56.49, without shipping and taxes**. Prices and stock change. Check that all
+parts are in stock, the INA226 (C49851) in particular. It was out of stock on this
+date, and the quote uses the automotive version instead, INA226AQDGSRQ1
+([C2653835](https://www.lcsc.com/product-detail/C2653835.html), same package and
+registers, US$5.33 each against US$0.66). Pick it on the parts page for U3.
 
 You solder these yourself:
 
