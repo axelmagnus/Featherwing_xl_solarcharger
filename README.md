@@ -178,10 +178,15 @@ and no USB:
 | Feather + Wing, both monitors shut down | 60 uA |
 | Wing and battery, no Feather | 0.65 mA |
 
-The monitors are the big users: INA228 about 640 uA, INA226 about 330 uA. Put them
-in shutdown before sleeping if runtime matters more than measuring. A shut down
-INA228 does not count charge. Without a Feather the INA228 runs by default, so
-unplug the battery for storage.
+The monitors are the big users: INA228 about 640 uA, INA226 about 330 uA. Both
+can be put in shutdown by software over I2C. Turning off `TFT_I2C_POWER` does
+**not** switch them off: the INA226 runs from the Feather's 3V pin and the INA228
+from the battery. So send the shutdown commands first, then turn off I2C power and
+sleep.
+
+A shut down INA228 does not count charge, so keep it running if you want SoC.
+Without a Feather it runs by default: shut it down before removing the Feather,
+or unplug the battery for storage.
 
 ## Ordering and assembly
 
