@@ -33,8 +33,10 @@ a **power output**.
 ### Booster for servos and similar
 
 There is no booster on the board. Power an external one from the Feather's JST
-and connect its EN pin to the **EN** hole (J5), on the DC jack end of the board next
-to this Wing's battery socket, close to the Feather's JST. It is a plated hole, so
+and connect its EN pin to the hole marked **EN**, on the DC jack end of the board next
+to this Wing's battery socket, close to the Feather's JST. The header pin that
+drives it (the D11 position) is marked **EN** with a bar over it, because LOW means
+on, and a line on the back joins the two. It is a plated hole, so
 the wire can be soldered from either side.
 
 | D11 | Booster |
@@ -104,7 +106,7 @@ Picked automatically:
 
 | Connected | Input limit |
 |---|---|
-| Solar only | about 1.07 A nominal |
+| Solar only | about 1.07 A typical, up to 1.15 A |
 | USB, with or without solar | 500 mA |
 
 So while USB is plugged in, a strong panel is also held to 500 mA.
@@ -116,9 +118,11 @@ cells), cut the bridge on **JP1**, marked `CUT=0.5A`.
 
 **There is no battery temperature protection as built.** Don't charge a cold
 (below 0 C) or hot battery. To add a sensor, cut **JP3** between pads **1 and 2**,
-bridge **2 and 3**, and solder a 10 k NTC at **J3**. All are labelled on the board.
-A sensor at J3 measures the board, so it only helps if board and battery are at
-about the same temperature.
+bridge **2 and 3**, and solder a 10 k NTC (103AT type) into the two holes marked
+**NTC**, at the end of the board by the RST button. Its two legs can go either way
+round. There is also an 0603 footprint, **J3**, for a small one on the board itself,
+which only helps if board and battery are at about the same temperature. Use one or
+the other.
 
 ![Where to cut](assets/Jumper%20cuts.png)
 
@@ -204,7 +208,14 @@ placement (CPL) file for JLCPCB.
 
 1. Upload the gerber zip at [jlcpcb.com](https://jlcpcb.com).
 2. Turn on **PCB Assembly** (Economic, top side).
-3. Upload `BOM.csv` and `CPL.csv`, and check the placement preview.
+3. The DC jack needs **4 plated slots**. They are in the drill file. Check that
+   the gerber viewer shows them, and add the order remark
+   "4 plated slots for DC jack".
+4. Upload `BOM.csv` and `CPL.csv`, and check the placement preview, especially
+   which way round the LEDs, diodes and chips sit.
+
+If you make your own manufacturing files from the Fusion design, the slots come out
+as round holes and the jack will not fit. Use the gerbers here.
 
 Quoted on 26 December 2026 for **5 boards, 2 of them assembled, lead-free HASL:
 US$45.16, without shipping and taxes**. Prices and stock change. Check that all
@@ -218,7 +229,7 @@ You solder these yourself:
 | J2, JST-PH 2-pin battery socket | [C54582899](https://www.lcsc.com/product-detail/C54582899.html) |
 | Feather headers, 16 and 12 pins (stacking headers if a Wing goes on top) | |
 
-Leave J3 empty unless you add a temperature sensor. The **RST** button is wired to
+Leave J3 and the NTC holes empty unless you add a temperature sensor. The **RST** button is wired to
 the Feather's reset pin.
 
 ## Mounting
