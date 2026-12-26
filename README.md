@@ -182,7 +182,8 @@ The monitors are the big users: INA228 about 640 uA, INA226 about 330 uA. Both
 can be put in shutdown by software over I2C. Turning off `TFT_I2C_POWER` does
 **not** switch them off: the INA226 runs from the Feather's 3V pin and the INA228
 from the battery. So send the shutdown commands first, then turn off I2C power and
-sleep.
+sleep. See the example code in [`arduino/`](arduino/) and [`circuitpython/`](circuitpython/)
+(to come).
 
 A shut down INA228 does not count charge, so keep it running if you want SoC.
 Without a Feather it runs by default: shut it down before removing the Feather,
