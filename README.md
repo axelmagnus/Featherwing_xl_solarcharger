@@ -139,8 +139,8 @@ battery on a weak source may need the input unplugged and reconnected to finish.
 
 - **No surge protection is fitted.** For long cables outdoors you can solder an
   SMAJ8.5A ([LCSC C283972](https://www.lcsc.com/product-detail/C283972.html)) on
-  the empty **D3** pads, with its marked end (cathode) on the pad that goes to the
-  positive input. It clamps spikes. It is not proper reverse polarity protection.
+  the two empty **D3** pads, just inboard of the DC jack. Seen from the top with the
+  jack at the left, its marked end (cathode) goes on the upper pad. It clamps spikes. It is not proper reverse polarity protection.
 - This is **not an MPPT charger**. A weak panel can be pulled down in voltage.
 
 ## Battery
