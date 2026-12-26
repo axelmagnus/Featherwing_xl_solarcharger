@@ -1,14 +1,229 @@
-# Featherwing_xl_solarcharger
-My Featherwing for solar charging with charging current and SoC gauging
+# Solar Featherwing
+
+A FeatherWing that charges a single-cell LiPo from a small solar panel (or from
+USB), powers the Feather, and measures what comes in from the panel and what goes
+in and out of the battery. 2 layers, 50.8 x 22.86 mm.
+
+> **This design has not yet been tested in hardware.**
+
+> **DANGER: connect the battery to this Wing's JST, never to the Feather's JST.**
+
+| Top | Bottom |
+|---|---|
+| ![Top side](assets/board_top.png) | ![Bottom side](assets/board_bottom.png) |
+
+*(Previews drawn from the manufacturing files, without components.)*
+
+## Powering things
+
+The Wing drives the Feather's **BAT** pin, so the Feather's JST connector becomes
+a **power output**.
+
+| Take power from | You get | Good for |
+|---|---|---|
+| Feather's JST | with solar or USB: about **4.4 V** (4.3-4.5 V). Without: battery voltage, about 3.0-4.2 V | motors and servos, usually through a 5 V booster |
+| Feather's 3V pin | 3.3 V from the Feather's own regulator, fed from the same LOAD line or from USB | sensors and other small 3.3 V parts |
+
+- When the load needs more than the source can give, the battery helps, and the
+  voltage drops to just under battery voltage.
+- The 3.3 V regulator is shared with the microcontroller. On many Feathers it is
+  rated 500 mA peak, and Wi-Fi takes a large part of that. Don't run motors or
+  servos from it. With a nearly empty battery it can no longer hold 3.3 V.
+
+### Booster for servos and similar
+
+There is no booster on the board. Power an external one from the Feather's JST
+and connect its EN pin to the **EN** hole (J5).
+
+| D11 | Booster |
+|---|---|
+| LOW | on |
+| HIGH or not driven | off |
+
+It stays off while the Feather boots or sleeps, as long as the 3.3 V rail is up.
+If you shut the 3.3 V regulator off with the Feather's EN pin, this no longer
+holds and the booster turns on.
+
+## Which Feathers fit?
+
+It uses only the standard Feather positions: BAT, USB, 3V, GND, RST, SDA, SCL and
+the pin at the "D11" position (booster control). Nothing has been tried on real
+hardware yet.
+
+| Feather | Booster pin is | Note |
+|---|---|---|
+| ESP32-S2 and S3, including TFT and Reverse TFT | D11 | what it was designed around. Set `TFT_I2C_POWER` / `I2C_POWER` high before using I2C |
+| ESP32 V2 and HUZZAH32 | GPIO 27 | HUZZAH32 has no I2C pull-ups, see below |
+| RP2040 | D11 | |
+| M0 and M4 | D11 | check for I2C pull-ups |
+| nRF52840 Express | D11 | |
+| **nRF52840 Sense** | D11 | **address clash:** its humidity sensor is at 0x44, the same as the battery monitor |
+
+**I2C pull-ups.** The bus needs them, and some Feathers have none. Any breakout or
+Wing with pull-ups on the same bus will do. Otherwise have **R13 and R14**
+(4.7 k, 0603, LCSC C23162) fitted: add them to the R18 line in `BOM.csv` and add
+their positions to `CPL.csv`.
+
+The Feather's own battery monitor, if it has one, sits on the BAT pin. Here it
+sees the LOAD voltage and not the battery, so use the INA228 instead.
+
+## How it works
+
+```
+Solar 5-8.5 V --> shunt (INA226) --|>|--+
+                                        +--> BQ24074 charger --> LOAD --> Feather BAT pin
+Feather USB ------------------------|>|-+          |
+                                                   v
+                                            shunt (INA228)
+                                                   |
+                                                   v
+                                        LiPo on this Wing's JST
+```
+
+[Schematic as PDF](assets/Solar_Featherwing_schematic.pdf). LOAD is called `OUT`
+in the schematic.
+
+![Schematic](assets/schematic.png)
+
+### Load sharing
+
+The charger is a TI BQ24074 with **load sharing** (TI calls it power-path
+management). With solar or USB connected, the LOAD is powered from that source
+and the battery charges with what is left over. When the LOAD needs more than
+the source can give, or there is no source, the battery supplies it.
+
+Solar and USB each go through their own SS34 Schottky diode. The diodes stop the
+two sources feeding each other, and stop current flowing back out into a dark
+panel.
+
+### Input current limit
+
+Picked automatically:
+
+| Connected | Input limit |
+|---|---|
+| Solar only | about 1.07 A nominal |
+| USB, with or without solar | 500 mA |
+
+So while USB is plugged in, a strong panel is also held to 500 mA.
+
+### Charge current and jumpers
+
+Charging is about **1 A** at 4.2 V as built. For about **0.5 A** (better for small
+cells), cut the bridge on **JP1**, marked `CUT=0.5A`.
+
+**There is no battery temperature protection as built.** Don't charge a cold
+(below 0 C) or hot battery. To add a sensor, cut **JP3** between pads **1 and 2**,
+bridge **2 and 3**, and solder a 10 k NTC at **J3**. All are labelled on the board.
+A sensor at J3 measures the board, so it only helps if board and battery are at
+about the same temperature.
+
+![Where to cut](assets/Jumper%20cuts.png)
+
+The charger's safety timer is active (5 hours of fast charge), so a very large
+battery on a weak source may need the input unplugged and reconnected to finish.
+
+## Solar panel
+
+3.5 x 1.1 mm DC jack, **centre positive**, 5-8.5 V. That includes the panel's
+*open-circuit* voltage. These Adafruit panels have that plug:
+
+| Panel | Rated current |
+|---|---|
+| [6 V 1 W](https://www.adafruit.com/product/3809) | 180 mA |
+| [6 V 2 W](https://www.adafruit.com/products/200) | see product page |
+| [6 V 3.5 W](https://www.adafruit.com/products/500) | 530 mA |
+| [6 V 6 W](https://www.adafruit.com/products/1525) | 930 mA |
+
+- An SMAJ8.5A clamps spikes. It is not proper reverse polarity protection.
+- This is **not an MPPT charger**. A weak panel can be pulled down in voltage.
+
+## Battery
+
+One LiPo/Li-ion cell on the Wing's JST-PH. **Check the polarity** against the
+silkscreen, and use a protected cell.
+
+## LEDs
+
+| LED | Colour | Lit when |
+|---|---|---|
+| CHG | yellow | the battery is charging |
+| PWR | white | solar or USB is present |
+
+## Measuring
+
+| Chip | I2C address | Measures |
+|---|---|---|
+| INA226 | 0x41 | solar voltage and current |
+| INA228 | 0x44 | battery voltage, current, and charge in and out (for SoC) |
+
+**State of charge (%) is not calculated by the chip.** The INA228 keeps a running
+total of the charge that has passed in and out (coulomb counting), and your code
+turns that into a percentage using the battery's capacity and a known starting
+point, such as "full". Positive current means charging. The INA228 is powered from
+the battery side, so it keeps counting while the Feather sleeps.
+
+Adafruit's INA228 libraries can be used to read it.
+
+## Deep sleep current
+
+Estimated from data sheet typical values, **not measured**. Battery only, no sun
+and no USB:
+
+| Setup | About |
+|---|---|
+| ESP32-S2 Reverse TFT Feather alone, deep sleep (Adafruit's figure) | 40-50 uA |
+| Feather + Wing, both monitors left running | 1 mA |
+| Feather + Wing, INA226 shut down, INA228 counting | 0.7 mA |
+| Feather + Wing, both monitors shut down | 60 uA |
+| Wing and battery, no Feather | 0.65 mA |
+
+The monitors are the big users: INA228 about 640 uA, INA226 about 330 uA. Put them
+in shutdown before sleeping if runtime matters more than measuring. A shut down
+INA228 does not count charge. Without a Feather the INA228 runs by default, so
+unplug the battery for storage.
+
+## Ordering and assembly
+
+Everything needed is in [`manufacturing/`](manufacturing/): gerbers, BOM and
+placement (CPL) file for JLCPCB.
+
+1. Upload the gerber zip at [jlcpcb.com](https://jlcpcb.com).
+2. Turn on **PCB Assembly** (Economic, top side).
+3. Upload `BOM.csv` and `CPL.csv`, and check the placement preview.
+
+Quoted on 26 December 2026 for **10 boards, all assembled, lead-free HASL:
+US$114.04, without shipping and taxes**. Prices and stock change.
+
+You solder these yourself:
+
+| Part | LCSC |
+|---|---|
+| J1, DC jack 3.5 x 1.1 mm | [C2880564](https://www.lcsc.com/product-detail/C2880564.html) |
+| J2, JST-PH 2-pin battery socket | [C54582899](https://www.lcsc.com/product-detail/C54582899.html) |
+| Feather headers, 16 and 12 pins (stacking headers if a Wing goes on top) | |
+
+Leave J3 empty unless you add a temperature sensor. The **RST** button is wired to
+the Feather's reset pin.
 
 ## Mounting
 
-The board has four M2.5 mounting holes in the standard FeatherWing positions.
-Normally it's enough to screw down the Feather underneath. If you use the
-holes on this Wing, **use nylon screws**.
+Four M2.5 holes in the standard FeatherWing positions. Normally it's enough to
+screw down the Feather underneath. If you use the holes on this Wing, **use nylon
+screws**: a metal screw or washer could scratch through the solder mask and cause
+a short.
 
-There are LEDs, pads and traces close to the holes, especially next to the
-green LED, where copper is only about 0.1 mm outside a 4.85 mm screw head.
-A metal screw or washer could scratch through the solder mask and cause a short.
+## Files
 
-Licensed under CERN-OHL-P v2. Provided as is, without warranty. You build and use it at your own risk, especially with lithium batteries. This design has not yet been tested in hardware.
+| Path | What |
+|---|---|
+| [`assets/Solar_Featherwing_schematic.pdf`](assets/Solar_Featherwing_schematic.pdf) | schematic |
+| [`assets/fusion/`](assets/fusion/) | Fusion 3D model of the board (`.f3d`), without component bodies |
+| [`manufacturing/`](manufacturing/) | gerbers, BOM, CPL |
+| [`arduino/`](arduino/), [`circuitpython/`](circuitpython/) | example code, to come |
+
+## License and disclaimer
+
+Licensed under CERN-OHL-P v2. Provided as is, without warranty. You build and use
+it at your own risk, especially with lithium batteries. This design has not yet
+been tested in hardware.
