@@ -33,7 +33,9 @@ a **power output**.
 ### Booster for servos and similar
 
 There is no booster on the board. Power an external one from the Feather's JST
-and connect its EN pin to the **EN** hole (J5).
+and connect its EN pin to the **EN** hole (J5), on the DC jack end of the board next
+to this Wing's battery socket, close to the Feather's JST. It is a plated hole, so
+the wire can be soldered from either side.
 
 | D11 | Booster |
 |---|---|
@@ -135,7 +137,10 @@ battery on a weak source may need the input unplugged and reconnected to finish.
 | [6 V 3.5 W](https://www.adafruit.com/products/500) | 530 mA |
 | [6 V 6 W](https://www.adafruit.com/products/1525) | 930 mA |
 
-- An SMAJ8.5A clamps spikes. It is not proper reverse polarity protection.
+- **No surge protection is fitted.** For long cables outdoors you can solder an
+  SMAJ8.5A ([LCSC C283972](https://www.lcsc.com/product-detail/C283972.html)) on
+  the empty **D3** pads, with its marked end (cathode) on the pad that goes to the
+  positive input. It clamps spikes. It is not proper reverse polarity protection.
 - This is **not an MPPT charger**. A weak panel can be pulled down in voltage.
 
 ## Battery
@@ -147,8 +152,11 @@ silkscreen, and use a protected cell.
 
 | LED | Colour | Lit when |
 |---|---|---|
-| CHG | yellow | the battery is charging |
-| PWR | white | solar or USB is present |
+| CHG | yellow | the battery is charging. Off when done. Blinks if the charger's safety timer runs out |
+| PWR | white | the charger sees good input power from solar or USB (its PGOOD signal) |
+
+PWR says that the input voltage is high enough to charge from, not how much the
+panel delivers. Read the INA226 for that.
 
 ## Measuring
 
@@ -198,8 +206,9 @@ placement (CPL) file for JLCPCB.
 2. Turn on **PCB Assembly** (Economic, top side).
 3. Upload `BOM.csv` and `CPL.csv`, and check the placement preview.
 
-Quoted on 26 December 2026 for **10 boards, all assembled, lead-free HASL:
-US$114.04, without shipping and taxes**. Prices and stock change.
+Quoted on 26 December 2026 for **5 boards, 2 of them assembled, lead-free HASL:
+US$45.16, without shipping and taxes**. Prices and stock change. Check that all
+parts are in stock, the INA226 (C49851) in particular.
 
 You solder these yourself:
 
