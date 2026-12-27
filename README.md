@@ -34,19 +34,42 @@ a **power output**.
 
 There is no booster on the board. Power an external one from the Feather's JST
 and connect its EN pin to the hole marked **EN**, on the DC jack end of the board next
-to this Wing's battery socket, close to the Feather's JST. The header pin that
-drives it (the D11 position) is marked **EN** with a bar over it, because LOW means
-on, and a line on the back joins the two. It is a plated hole, so
+to this Wing's battery socket, close to the Feather's JST. It is a plated hole, so
 the wire can be soldered from either side.
+
+**The booster must have an enable pin that works like this:** on when EN is high or
+left alone, off when EN is pulled to ground. Adafruit's
+[PowerBoost 500](https://learn.adafruit.com/adafruit-powerboost),
+[PowerBoost 1000](https://learn.adafruit.com/adafruit-powerboost-1000-basic/pinouts)
+and [MiniBoost TPS61023](https://www.adafruit.com/product/4654) disable that way.
+Check any other booster's documentation; some have no enable pin at all.
+
+A transistor on the Wing turns the signal around, so **in your code LOW means on**.
+That is why the header pin (the D11 position) is marked **EN** with a bar over it.
+A line on the back joins it to the EN hole.
 
 | D11 | Booster |
 |---|---|
 | LOW | on |
 | HIGH or not driven | off |
 
-It stays off while the Feather boots or sleeps, as long as the 3.3 V rail is up.
-If you shut the 3.3 V regulator off with the Feather's EN pin, this no longer
-holds and the booster turns on.
+```cpp
+pinMode(11, OUTPUT);      // use your board's number for the D11 position
+digitalWrite(11, LOW);    // booster on
+digitalWrite(11, HIGH);   // booster off
+```
+
+### Booster during boot and deep sleep
+
+The booster stays off while the Feather boots or is in deep sleep, because the pin is
+not driven and the Wing pulls the transistor's gate up to 3.3 V. **You don't need any
+code for this.** After waking, set the pin LOW again when you need the booster. Don't
+use the ESP32's pin hold to keep it LOW during sleep, unless you want the booster to
+stay on.
+
+This relies on the 3.3 V rail. If you shut the 3.3 V regulator off with the Feather's
+EN pin, the booster turns on. The power monitors are not affected by any of this; see
+[Deep sleep current](#deep-sleep-current) for shutting them down.
 
 ## Which Feathers fit?
 
