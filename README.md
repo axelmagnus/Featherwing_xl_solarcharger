@@ -55,8 +55,15 @@ digitalWrite(11, HIGH);   // booster OFF
 LOW for on may look backwards, so the pin is marked **EN** with a bar over it on the
 silkscreen.
 
-**Which boosters work:** those whose EN pin switches them off when it is connected
-to ground. That includes Adafruit's
+**Which boosters work:** any with an EN pin that switches the booster off when that
+pin is grounded. Your code doesn't drive EN directly. A transistor on the Wing does:
+
+| D11 | The Wing's **EN** hole | The booster is |
+|---|---|---|
+| LOW | released, so it goes high | on |
+| HIGH or not set | connected to ground | off |
+
+That includes Adafruit's
 [PowerBoost 500](https://learn.adafruit.com/adafruit-powerboost),
 [PowerBoost 1000](https://learn.adafruit.com/adafruit-powerboost-1000-basic/pinouts)
 and [MiniBoost TPS61023](https://www.adafruit.com/product/4654). Some other boosters
