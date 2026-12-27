@@ -44,7 +44,7 @@ Then switch it from your code with the pin at the Feather's D11 position:
 |---|---|
 | LOW | **on** |
 | HIGH | off |
-| not set at all | off |
+| not driven (boot, deep sleep, never set in code) | off |
 
 ```cpp
 pinMode(11, OUTPUT);      // use your board's number for the D11 position
@@ -61,7 +61,7 @@ pin is grounded. Your code doesn't drive EN directly. A transistor on the Wing d
 | D11 | The Wing's **EN** hole | The booster is |
 |---|---|---|
 | LOW | released, so it goes high | on |
-| HIGH or not set | connected to ground | off |
+| HIGH, or not driven (boot, deep sleep) | connected to ground | off |
 
 That includes Adafruit's
 [PowerBoost 500](https://learn.adafruit.com/adafruit-powerboost),
