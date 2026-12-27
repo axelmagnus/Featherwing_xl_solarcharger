@@ -44,7 +44,8 @@ left alone, off when EN is pulled to ground. Adafruit's
 and [MiniBoost TPS61023](https://www.adafruit.com/product/4654) disable that way.
 Check any other booster's documentation; some have no enable pin at all.
 
-A transistor on the Wing turns the signal around, so **in your code LOW means on**.
+A transistor on the Wing inverts the signal, so **in your code, set the pin LOW to
+turn the booster on** and HIGH to turn it off.
 That is why the header pin (the D11 position) is marked **EN** with a bar over it.
 A line on the back joins it to the EN hole.
 
