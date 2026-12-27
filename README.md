@@ -222,7 +222,7 @@ panel delivers. Read the INA226 for that.
 **State of charge (%) is not calculated by the chip.** The INA228 keeps a running
 total of the charge that has passed in and out (coulomb counting), and your code
 turns that into a percentage using the battery's capacity and a known starting
-point, such as "full". Positive current means charging. The INA228 is powered from
+point, such as "full". The example code, still to be written, will show how. Positive current means charging. The INA228 is powered from
 the battery side, so it keeps counting while the Feather sleeps.
 
 Adafruit's INA228 libraries can be used to read it.
