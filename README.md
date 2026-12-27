@@ -32,33 +32,38 @@ a **power output**.
 
 ### Booster for servos and similar
 
-There is no booster on the board. Power an external one from the Feather's JST
-and connect its EN pin to the hole marked **EN**, on the DC jack end of the board next
-to this Wing's battery socket, close to the Feather's JST. It is a plated hole, so
-the wire can be soldered from either side.
+There is no booster on the board. Add an external one with two connections:
 
-**The booster must have an enable pin that works like this:** on when EN is high or
-left alone, off when EN is pulled to ground. Adafruit's
-[PowerBoost 500](https://learn.adafruit.com/adafruit-powerboost),
-[PowerBoost 1000](https://learn.adafruit.com/adafruit-powerboost-1000-basic/pinouts)
-and [MiniBoost TPS61023](https://www.adafruit.com/product/4654) disable that way.
-Check any other booster's documentation; some have no enable pin at all.
+- Its **power input** goes to the Feather's JST socket.
+- Its **EN** (enable) pin goes to the hole marked **EN** on this Wing, next to the
+  battery socket. The wire can be soldered from either side.
 
-A transistor on the Wing inverts the signal, so **in your code, set the pin LOW to
-turn the booster on** and HIGH to turn it off.
-That is why the header pin (the D11 position) is marked **EN** with a bar over it.
-A line on the back joins it to the EN hole.
+Then switch it from your code with the pin at the Feather's D11 position:
 
-| D11 | Booster |
+| Set the pin | The booster is |
 |---|---|
-| LOW | on |
-| HIGH or not driven | off |
+| LOW | **on** |
+| HIGH | off |
+| not set at all | off |
 
 ```cpp
 pinMode(11, OUTPUT);      // use your board's number for the D11 position
-digitalWrite(11, LOW);    // booster on
-digitalWrite(11, HIGH);   // booster off
+digitalWrite(11, LOW);    // booster ON
+digitalWrite(11, HIGH);   // booster OFF
 ```
+
+LOW for on may look backwards, so the pin is marked **EN** with a bar over it on the
+silkscreen.
+
+**Which boosters work:** those whose EN pin switches them off when it is connected
+to ground. That includes Adafruit's
+[PowerBoost 500](https://learn.adafruit.com/adafruit-powerboost),
+[PowerBoost 1000](https://learn.adafruit.com/adafruit-powerboost-1000-basic/pinouts)
+and [MiniBoost TPS61023](https://www.adafruit.com/product/4654). Some other boosters
+have no EN pin and can't be switched this way.
+
+The booster's supply current passes through the Wing. It is laid out for about 2 A
+peaks, enough for a couple of small servos, **not for 3-4 A loads**.
 
 ### Booster during boot and deep sleep
 
