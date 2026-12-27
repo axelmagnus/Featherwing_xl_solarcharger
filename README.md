@@ -188,11 +188,14 @@ battery on a weak source may need the input unplugged and reconnected to finish.
 | [6 V 3.5 W](https://www.adafruit.com/products/500) | 530 mA |
 | [6 V 6 W](https://www.adafruit.com/products/1525) | 930 mA |
 
-- **No surge protection is fitted.** For long cables outdoors you can solder an
+- **No surge protection is fitted.** For long cables to the solar panel, outdoors, you can solder an
   SMAJ8.5A ([LCSC C283972](https://www.lcsc.com/product-detail/C283972.html)) on
   the two empty **D3** pads, just inboard of the DC jack. Seen from the top with the
   jack at the left, its marked end (cathode) goes on the upper pad. It clamps spikes. It is not proper reverse polarity protection.
-- This is **not an MPPT charger**. A weak panel can be pulled down in voltage.
+- This is **not an MPPT charger**: it doesn't hold the panel at the voltage where
+  the panel gives the most power. When the board wants more current than the panel
+  can give, the panel's voltage sags towards the battery voltage. It still charges,
+  with less power than the panel is rated for.
 
 ## Battery
 
