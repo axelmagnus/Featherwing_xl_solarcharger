@@ -160,8 +160,42 @@ So while USB is plugged in, a strong panel is also held to 500 mA.
 
 ### Charge current and jumpers
 
-Charging is about **1 A** at 4.2 V as built. For about **0.5 A** (better for small
-cells), cut the bridge on **JP1**, marked `CUT=0.5A`.
+> **Fire risk: check your battery's maximum charge current first.** Charging a LiPo
+> faster than it is made for can make it swell or catch fire.
+
+Charging is up to about **1 A** at 4.2 V as built. For about **0.5 A**, cut the bridge
+on **JP1**, marked `CUT=0.5A`. **Software can't change this:** the charger's settings
+are not connected to the Feather's pins.
+
+Look for "max charge current" in the battery's datasheet. It is often given as a
+C-rate: 1C is the capacity in one hour, so 1500 mA for a 1500 mAh battery. If you
+can't find it, assume 0.5C. With some margin for the charger's tolerance:
+
+| Battery's max charge current | JP1 |
+|---|---|
+| 1100 mA or more | leave as it is |
+| 550 to 1100 mA | **cut it** |
+| below 550 mA | **don't use this battery** with the Wing |
+
+For common sizes that means:
+
+| Battery | If its max is 1C | If its max is 0.5C, or unknown |
+|---|---|---|
+| 500 mAh | don't use | don't use |
+| 1000 mAh | cut JP1 | don't use |
+| 1500 mAh | leave JP1 | cut JP1 |
+| 2500 mAh | leave JP1 | leave JP1 |
+
+Example: this [1500 mAh battery](https://www.electrokit.com/batteri-lipo-3.7v-1500mah)
+has a maximum of 1C (1500 mA), so JP1 can stay as it is. Its *standard* charge current
+is only 0.2C (300 mA). Slower charging is gentler on the battery, so cutting JP1 is
+still a good choice.
+
+**Don't count on a small panel to keep the current down.** A 2 W panel gives about
+330 mA, but a 6 W panel can give 930 mA. Set JP1 for the battery, not for the panel.
+
+The [Arduino examples](arduino/README.md#battery-safety) ask for the battery's limit
+and JP1, and don't compile if the two don't match.
 
 **There is no battery temperature protection as built.** Don't charge a cold
 (below 0 C) or hot battery. To add a sensor, cut **JP3** between pads **1 and 2**,
@@ -200,7 +234,8 @@ battery on a weak source may need the input unplugged and reconnected to finish.
 ## Battery
 
 One LiPo/Li-ion cell on the Wing's JST-PH. **Check the polarity** against the
-silkscreen, and use a protected cell.
+silkscreen, and use a protected cell. **Check its maximum charge current** too, see
+[Charge current and jumpers](#charge-current-and-jumpers).
 
 ## LEDs
 
@@ -222,8 +257,9 @@ panel delivers. Read the INA226 for that.
 **State of charge (%) is not calculated by the chip.** The INA228 keeps a running
 total of the charge that has passed in and out (coulomb counting), and your code
 turns that into a percentage using the battery's capacity and a known starting
-point, such as "full". The example code, still to be written, will show how. Positive current means charging. The INA228 is powered from
-the battery side, so it keeps counting while the Feather sleeps.
+point, such as "full". The [Arduino library](arduino/README.md#state-of-charge)
+does this for you. Positive current means charging. The INA228 is powered from the battery
+side, so it keeps counting while the Feather sleeps.
 
 Adafruit's INA228 libraries can be used to read it.
 
@@ -244,8 +280,8 @@ The monitors are the big users: INA228 about 640 uA, INA226 about 330 uA. Both
 can be put in shutdown by software over I2C. Turning off `TFT_I2C_POWER` does
 **not** switch them off: the INA226 runs from the Feather's 3V pin and the INA228
 from the battery. So send the shutdown commands first, then turn off I2C power and
-sleep. See the example code in [`arduino/`](arduino/) and [`circuitpython/`](circuitpython/)
-(to come).
+sleep. The [Arduino library](arduino/README.md#deep-sleep-what-to-shut-down) does
+this for you. CircuitPython code is to come.
 
 A shut down INA228 does not count charge, so keep it running if you want SoC.
 Without a Feather it runs by default: shut it down before removing the Feather,
@@ -302,7 +338,8 @@ a short.
 | [`assets/Solar_Featherwing_schematic.pdf`](assets/Solar_Featherwing_schematic.pdf) | schematic |
 | [`assets/fusion/`](assets/fusion/) | Fusion 3D model of the board (`.f3d`), without component bodies |
 | [`manufacturing/`](manufacturing/) | gerbers, BOM, CPL |
-| [`arduino/`](arduino/), [`circuitpython/`](circuitpython/) | example code, to come |
+| [`arduino/`](arduino/) | Arduino library with four examples |
+| [`circuitpython/`](circuitpython/) | example code, to come |
 
 ## License and disclaimer
 
