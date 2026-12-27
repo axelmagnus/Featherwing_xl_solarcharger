@@ -105,7 +105,18 @@ Wing with pull-ups on the same bus will do. Otherwise have **R13 and R14**
 their positions to `CPL.csv`.
 
 The Feather's own battery monitor, if it has one, sits on the BAT pin. Here it
-sees the LOAD voltage and not the battery, so use the INA228 instead.
+sees the LOAD voltage and not the battery, so use the INA228 for the battery and
+ignore the Feather's battery percentage. The LOAD voltage is still useful:
+
+| LOAD reads | Meaning |
+|---|---|
+| about 4.4 V | solar or USB is carrying the load |
+| between 4.4 V and the battery voltage | the source is struggling |
+| at or just below the battery voltage | running on the battery |
+
+Compare it with the battery voltage from the INA228. A nearly full battery is close
+to 4.4 V itself, so check the INA228 current too: it shows whether the battery is
+charging or discharging.
 
 ## How it works
 
