@@ -93,7 +93,7 @@ hardware yet.
 | Feather | Booster pin is | Note |
 |---|---|---|
 | ESP32-S2 and S3, including TFT and Reverse TFT | D11 | what it was designed around. Set `TFT_I2C_POWER` / `I2C_POWER` high before using I2C |
-| ESP32 V2 and HUZZAH32 | GPIO 27 | HUZZAH32 has no I2C pull-ups, see below |
+| ESP32 V2 and HUZZAH32 | GPIO 27 | no I2C pull-ups on either, see below |
 | RP2040 | D11 | |
 | M0 and M4 | D11 | check for I2C pull-ups |
 | nRF52840 Express | D11 | |
