@@ -94,7 +94,7 @@ hardware yet.
 
 **I2C pull-ups.** The bus needs them, and some Feathers have none. Any breakout or
 Wing with pull-ups on the same bus will do. Otherwise have **R13 and R14**
-(4.7 k, 0603, LCSC C23162) fitted: add them to the R18 line in `BOM.csv` and add
+(4.7 k, 0603, LCSC C23162; marked **R13 R14** on the top side) fitted: add them to the R18 line in `BOM.csv` and add
 their positions to `CPL.csv`.
 
 The Feather's own battery monitor, if it has one, sits on the BAT pin. Here it
