@@ -267,9 +267,15 @@ placement (CPL) file for JLCPCB.
 If you make your own manufacturing files from the Fusion design, the slots come out
 as round holes and the jack will not fit. Use the gerbers here.
 
-Price for **5 boards, 2 of them assembled, lead-free HASL: about US$47, without
-shipping and taxes**. This is worked out from a JLCPCB quote of 26 December 2026.
-Prices and stock change, so check that all parts are in stock when you order.
+Prices with lead-free HASL, **without shipping and taxes**:
+
+| Order | About |
+|---|---|
+| 5 boards, 2 of them assembled | US$47 |
+| 10 boards, all assembled | US$110 |
+
+Worked out from JLCPCB quotes of 27 December 2026. Prices and stock change, so
+check that all parts are in stock when you order.
 
 You order and solder these yourself:
 
