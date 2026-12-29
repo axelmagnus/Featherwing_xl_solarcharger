@@ -231,7 +231,7 @@ and JP1, and don't compile if the two don't match.
 
 **There is no battery temperature protection as built.** Don't charge a cold
 (below 0 C) or hot battery. To add a sensor, cut the bridge on **JP3** (marked
-`CUT JP3 USE NTC`) and connect a 10 k NTC (103AT type) to the two holes marked
+`CUT TO USE NTC`) and connect a 10 k NTC (103AT type) to the two holes marked
 **NTC 10K**. Its two legs can go either way round. It has to sit against the battery.
 
 ![Where to cut](assets/Jumper%20cuts.png)
@@ -271,9 +271,9 @@ silkscreen, and use a protected cell. **Check its maximum charge current** too, 
 | LED | Colour | Lit when |
 |---|---|---|
 | CHG | yellow | the battery is charging. Off when done. Blinks if the charger's safety timer runs out |
-| PWR | white | the charger sees good input power from solar or USB (its PGOOD signal) |
+| PWR GOOD | white | the charger sees good input power from solar or USB (its PGOOD signal) |
 
-PWR says that the input voltage is high enough to charge from, not how much the
+PWR GOOD says that the input voltage is high enough to charge from, not how much the
 panel delivers. Read the INA226 for that.
 
 ## Measuring
