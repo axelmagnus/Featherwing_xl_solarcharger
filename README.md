@@ -104,37 +104,9 @@ hardware yet.
 | nRF52840 Express | D11 | |
 | **nRF52840 Sense** | D11 | **address clash:** its humidity sensor is at 0x44, the same as the battery monitor |
 
-**I2C pull-ups.** The Wing has its own (R13 and R14, 4.7 k to 3.3 V), so it also
-works on Feathers that have none. Pull-ups on the Feather or on other boards on the
-same bus can stay.
-
-## Breakout pads
-
-A row of six holes with 2.54 mm pitch, at the end of the board by the RST button.
-From the end nearest SDA:
-
-| Silkscreen | ESP32-S2 / S3 | ESP32 V2 / HUZZAH32 | What |
-|---|---|---|---|
-| NTC 10K (two holes) | | | battery temperature sensor, see [below](#charge-current-and-jumpers) |
-| 3V3 | 3V | 3V | 3.3 V from the Feather |
-| 10/33 | GPIO 10 | GPIO 33 | free GPIO, analog input |
-| 6/32 | GPIO 6 | GPIO 32 | free GPIO, analog input |
-| GND | GND | GND | ground |
-
-Both GPIOs are on ADC1 on these four chips, so `analogRead()` works while Wi-Fi is
-on. On M0, M4, RP2040 and nRF52840 Feathers the same holes are **D10 and D6, digital
-only**.
-
-**Example, measuring light:** put a photoresistor between **3V3** and **10/33**, and a
-10 k resistor between **10/33** and **GND**. More light gives a higher reading. Don't
-let the resistor's leg touch the 6/32 hole on the way.
-
-```cpp
-int light = analogRead(10);   // 33 on ESP32 V2 and HUZZAH32
-```
-
-These holes are at the end that sits over the Feather's antenna. The effect has not
-been measured. If Wi-Fi range drops with wires attached, lead them away from that end.
+**I2C pull-ups.** The bus needs them, and some Feathers have none. The Wing has
+its own: **R13 and R14** (4.7 k, 0603, LCSC C23162; marked **R13 R14** on the top
+side), fitted by the factory with the other parts in `BOM.csv`.
 
 The Feather's own battery monitor, if it has one, sits on the BAT pin. Here it
 sees the LOAD voltage and not the battery, so use the INA228 for the battery and
