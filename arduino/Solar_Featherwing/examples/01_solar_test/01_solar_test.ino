@@ -73,8 +73,8 @@ void setup() {
     Serial.println(F("found"));
   } else {
     Serial.println(F("MISSING!"));
-    Serial.println(F("  Fit R13 and R14 (4.7k) on the Wing, or connect a"));
-    Serial.println(F("  breakout that has pull-ups. Readings can't be trusted."));
+    Serial.println(F("  Check R13 and R14 on the Wing and the header soldering."));
+    Serial.println(F("  Readings can't be trusted."));
   }
 
   // --- 2. The two monitors ---

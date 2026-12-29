@@ -23,8 +23,8 @@
  * power pin (TFT_I2C_POWER or PIN_I2C_POWER). With that supply off there is no
  * I2C at all, so begin() turns it on before it talks to the Wing.
  *
- * (1) These need pull-up resistors: fit R13 and R14 (4.7k) on the Wing, or
- *     connect any breakout that has its own. 01_solar_test checks for them.
+ * (1) The Feather has none; the Wing's R13 and R14 (4.7k) provide them.
+ *     01_solar_test checks for them.
  * (2) Pin 9 is shared with the battery divider on the M0. Don't use D9 for a
  *     button or an output in the same sketch.
  *
