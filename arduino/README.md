@@ -72,13 +72,13 @@ name the copy `config.h` and fill it in. Git ignores `config.h`, so your passwor
 | Feather | Booster pin | LOAD is read with | NeoPixel | I2C pull-ups | WiFi |
 |---|---|---|---|---|---|
 | ESP32-S2 and S3, plain, TFT and Reverse TFT | D11 | gauge chip on I2C | yes | on the Feather | yes |
-| ESP32 V2 | GPIO 27 | A13 | yes | **fit R13 and R14** | yes |
-| HUZZAH32 | GPIO 27 | A13 | none | **fit R13 and R14** | yes |
-| M0 Basic, M0 WiFi | D11 | A7 (same pin as D9) | none | **fit R13 and R14** | M0 WiFi only |
-| M0 Express | D11 | A7 (same pin as D9) | yes | **fit R13 and R14** | no |
-| M4 Express | D11 | A6 | yes | **fit R13 and R14** | with an AirLift FeatherWing |
+| ESP32 V2 | GPIO 27 | A13 | yes | on the Wing | yes |
+| HUZZAH32 | GPIO 27 | A13 | none | on the Wing | yes |
+| M0 Basic, M0 WiFi | D11 | A7 (same pin as D9) | none | on the Wing | M0 WiFi only |
+| M0 Express | D11 | A7 (same pin as D9) | yes | on the Wing | no |
+| M4 Express | D11 | A6 | yes | on the Wing | with an AirLift FeatherWing |
 
-- Instead of fitting R13 and R14, you can connect any breakout that has pull-ups.
+- The Wing has its own pull-ups (R13 and R14), so no Feather needs to have them.
 - **The AirLift FeatherWing uses D11** for its BUSY signal, so it can't be combined
   with a booster on the EN hole.
 - All this is collected in `src/Solar_Featherwing_Boards.h`.
