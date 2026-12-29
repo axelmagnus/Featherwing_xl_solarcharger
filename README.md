@@ -8,6 +8,10 @@ in and out of the battery. 2 layers, 50.8 x 22.86 mm.
 
 > **DANGER: connect the battery to this Wing's JST, never to the Feather's JST.**
 
+> **Don't order yet.** The board has changed (new breakout pads, I2C pull-ups). The
+> files in `manufacturing/`, the Fusion 3D model and the board pictures below are
+> still from the previous version.
+
 | Top | Bottom |
 |---|---|
 | ![Top side](assets/board_top.png) | ![Bottom side](assets/board_bottom.png) |
@@ -86,23 +90,51 @@ EN pin, the booster turns on. The power monitors are not affected by any of this
 
 ## Which Feathers fit?
 
-It uses only the standard Feather positions: BAT, USB, 3V, GND, RST, SDA, SCL and
-the pin at the "D11" position (booster control). Nothing has been tried on real
+It uses only standard Feather positions: BAT, USB, 3V, GND, RST, SDA, SCL and the
+pin at the "D11" position (booster control). The "D10" and "D6" positions are only
+brought out to the [breakout pads](#breakout-pads). Nothing has been tried on real
 hardware yet.
 
 | Feather | Booster pin is | Note |
 |---|---|---|
 | ESP32-S2 and S3, including TFT and Reverse TFT | D11 | what it was designed around. Set `TFT_I2C_POWER` / `I2C_POWER` high before using I2C |
-| ESP32 V2 and HUZZAH32 | GPIO 27 | no I2C pull-ups on either, see below |
+| ESP32 V2 and HUZZAH32 | GPIO 27 | |
 | RP2040 | D11 | |
-| M0 and M4 | D11 | check for I2C pull-ups |
+| M0 and M4 | D11 | |
 | nRF52840 Express | D11 | |
 | **nRF52840 Sense** | D11 | **address clash:** its humidity sensor is at 0x44, the same as the battery monitor |
 
-**I2C pull-ups.** The bus needs them, and some Feathers have none. Any breakout or
-Wing with pull-ups on the same bus will do. Otherwise have **R13 and R14**
-(4.7 k, 0603, LCSC C23162; marked **R13 R14** on the top side) fitted: add them to the R18 line in `BOM.csv` and add
-their positions to `CPL.csv`.
+**I2C pull-ups.** The Wing has its own (R13 and R14, 4.7 k to 3.3 V), so it also
+works on Feathers that have none. Pull-ups on the Feather or on other boards on the
+same bus can stay.
+
+## Breakout pads
+
+A row of six holes with 2.54 mm pitch, at the end of the board by the RST button.
+From the end nearest SDA:
+
+| Silkscreen | ESP32-S2 / S3 | ESP32 V2 / HUZZAH32 | What |
+|---|---|---|---|
+| NTC 10K (two holes) | | | battery temperature sensor, see [below](#charge-current-and-jumpers) |
+| 3V3 | 3V | 3V | 3.3 V from the Feather |
+| 10/33 | GPIO 10 | GPIO 33 | free GPIO, analog input |
+| 6/32 | GPIO 6 | GPIO 32 | free GPIO, analog input |
+| GND | GND | GND | ground |
+
+Both GPIOs are on ADC1 on these four chips, so `analogRead()` works while Wi-Fi is
+on. On M0, M4, RP2040 and nRF52840 Feathers the same holes are **D10 and D6, digital
+only**.
+
+**Example, measuring light:** put a photoresistor between **3V3** and **10/33**, and a
+10 k resistor between **10/33** and **GND**. More light gives a higher reading. Don't
+let the resistor's leg touch the 6/32 hole on the way.
+
+```cpp
+int light = analogRead(10);   // 33 on ESP32 V2 and HUZZAH32
+```
+
+These holes are at the end that sits over the Feather's antenna. The effect has not
+been measured. If Wi-Fi range drops with wires attached, lead them away from that end.
 
 The Feather's own battery monitor, if it has one, sits on the BAT pin. Here it
 sees the LOAD voltage and not the battery, so use the INA228 for the battery and
@@ -198,12 +230,9 @@ The [Arduino examples](arduino/README.md#battery-safety) ask for the battery's l
 and JP1, and don't compile if the two don't match.
 
 **There is no battery temperature protection as built.** Don't charge a cold
-(below 0 C) or hot battery. To add a sensor, cut **JP3** between pads **1 and 2**,
-bridge **2 and 3**, and solder a 10 k NTC (103AT type) into the two holes marked
-**NTC**, at the end of the board by the RST button. Its two legs can go either way
-round. There is also an 0603 footprint, **J3**, for a small one on the board itself,
-which only helps if board and battery are at about the same temperature. Use one or
-the other.
+(below 0 C) or hot battery. To add a sensor, cut the bridge on **JP3** (marked
+`CUT JP3 USE NTC`) and connect a 10 k NTC (103AT type) to the two holes marked
+**NTC 10K**. Its two legs can go either way round. It has to sit against the battery.
 
 ![Where to cut](assets/Jumper%20cuts.png)
 
@@ -318,11 +347,11 @@ You order and solder these yourself:
 | Part | LCSC |
 |---|---|
 | J1, DC jack 3.5 x 1.1 mm | [C2880564](https://www.lcsc.com/product-detail/C2880564.html) |
-| J2, JST-PH 2-pin battery socket | [C54582899](https://www.lcsc.com/product-detail/C54582899.html) |
+| J2, JST-PH 2-pin battery socket | [C295747](https://www.lcsc.com/product-detail/C295747.html) |
 | Feather headers, 16 and 12 pins (stacking headers if a Wing goes on top) | |
 
-Leave J3 and the NTC holes empty unless you add a temperature sensor. The **RST** button is wired to
-the Feather's reset pin.
+The breakout holes can stay empty. The **RST** button is wired to the Feather's
+reset pin.
 
 ## Mounting
 
